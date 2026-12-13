@@ -42,6 +42,8 @@ ElevenLabs **Scribe V3** was evaluated on the **identical 2,559 fresh clips, sam
 
 ### V8 recipe
 
+The complete earlier Nano, 2B V1, experimental V2/V3, V6 warm-start, and V7 base-restart recipe history is recorded in [training-recipes.md](training-recipes.md). Note especially that V7 was **not** initialized from V6.
+
 The three V8 branches were separate **550-step, one-epoch continuations from exactly the same V7 step-1100 adapter**, with effective batch 24, fresh AdamW, peak learning rate 1e-5, final 2e-6 and the same frozen evaluation data. Uniform retained the V7 training mixture; original-speech weighted sampled approximately 62% local Skyrim, 28% synthesized dialogue and 10% LibriSpeech; narrow attention adapted a smaller subset of final decoder-layer attention projections. A fourth study changed **sample order**: 1,200 LibriSpeech first, then 11,981 Skyrim-domain items without resetting optimizer or schedule. All branches passed the small LibriSpeech retention screening, but the full hinted benchmark did not support promotion. These are descriptive results from iterative model selection, not independent significance claims.
 
 ## Mac production path

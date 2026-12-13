@@ -17,6 +17,8 @@ The PC frozen benchmarking manifest contains 4,417 recordings: **2,559 fresh** (
 
 The selected V7 model was trained from the public 2B base with rank-32, alpha-64 decoder LoRA over 55 modules, through step 1100. Its SHA-256 and the full measured results are in [benchmark-2026-12-13.md](benchmark-2026-12-13.md).
 
+For precise optimizer, LoRA, batch, learning-rate and curriculum settings across Nano, 2B V1 and V6–V8, see [the verified training recipe lineage](training-recipes.md). V6 warm-started 2B V1; V7 instead restarted from the original 2B base.
+
 ## V8 continuation experiments — no additional datasets
 
 The four V8 branches continued from the same V7 step 1100 adapter, using the same 13,181-example base corpus. The three parallel experiments tested uniform replay, 62%/28%/10% original/synthetic/LibriSpeech mixing, and a narrow trainable-attention subset. The fourth tested general-first then domain ordering. All frozen held-out and diagnostic recordings remained evaluation-only.

@@ -117,6 +117,26 @@ Adaptive recovered 25 more target terms and reduced overall edits on this partic
 
 Earlier 356-clip MLX preset experiments and CUDA four-beam tests are documented in the [full benchmark and production report](docs/benchmark-2026-12-13.md), rather than being combined into a single leaderboard. Neither a repetition safeguard nor an always-two-pass selector provided a worthwhile accuracy/latency trade-off on the Mac, so neither was deployed.
 
+## Training recipes across generations
+
+The versions are **experiments, not successive uninterrupted epochs**. In particular, **V6 continued from the original 2B V1 epoch-2 adapter, whereas V7 started again from the unadapted 2B base**. That distinction is essential when interpreting the benchmarks above.
+
+| Generation | Starting checkpoint and data | Trainable adaptation | Schedule and outcome |
+| --- | --- | --- | --- |
+| **Nano V1** | Original Nano; **7,370** Skyrim/LibriSpeech clips | **Rank 16, α32**, 24 decoder attention projections, layers 1–3 | **1e-4**, effective batch **16**, 2 epochs attempted; **epoch 1 selected**, epoch 2 rejected for severe general-speech regression |
+| **2B V1** | Original 2B; same **7,370** clips | **Rank 16, α32**, 24 attention projections, layers 5–7 | **1e-4**, batch **16**, 2 epochs / **922 steps**; **epoch 2 selected** |
+| **2B V2/V3** | V1 epoch 2; small experimental synthetic name-focused datasets (**7,707** / **8,218** train rows) | Same rank-16, 24-projection scope | **3e-5**, batch **16**; exploratory runs **stopped without a promoted checkpoint** |
+| **V4/V5-era corpus work** | Replaced inadequate generated voice experiments with Reverb-cloned readings of actual **SkyrimNet live-play conversation logs** | Corpus collection, cleaned tagged audio–transcript pairs, review and holdout checks | **Data preparation**, not a separate final benchmarked V4/V5 model |
+| **2B V6** | **V1 epoch-2 warm start**; **13,181** clips (6,170 original Skyrim + 5,811 Reverb-voiced SkyrimNet lines + 1,200 LibriSpeech) | Rank **16**, α32, 24 projections | **3e-5**, batch **16**, one epoch / **824 steps**; selected V6 checkpoint |
+| **2B V7 (selected)** | **Fresh original 2B base**, same 13,181 clips | Rank **32**, α64, **55 modules**, including attention and MLP projections in decoder layers 3–7 | **3e-5**, effective batch **24**, **2 epochs / 1,100 steps**. Epoch 1: uniform sampling; epoch 2: capped rare-name/hard-example replay. **Epoch 2 selected** |
+| **2B V8, four branches** | Each **continues from V7 step 1,100**, same corpus | Rank 32, α64 retained; one branch updates only final-layer attention | **1e-5**, batch **24**, **550 steps per branch**; varied uniform/62:28:10 mixtures, narrow adaptation, or general→domain order. **None promoted** |
+
+The early LoRA recipes used AdamW, short warm-up followed by cosine learning-rate decay, gradient clipping and mild gain/noise augmentation. V7 also changed the **training calculation**: gradients were accumulated with token-count weighting rather than simply averaging microbatch losses, avoiding short-versus-long transcript weighting errors. The expanded V7 modules and rare/hard replay targeted persistent unusual-name errors while LibriSpeech replay and retention tests protected general English.
+
+For V7's **second epoch**, name-bearing rows used approximately **70% uniform / 20% rarity-weighted / 10% mined hard-example** draws; non-name rows used **90% uniform / 10% hard** draws, with repeated samples capped at **three**. V8's four controlled branches all had the same starting V7 weights and training budget: one kept the uniform mixture, one tried **62% original Skyrim / 28% Reverb / 10% LibriSpeech**, one limited trainable modules, and the fourth trained **1,200 LibriSpeech examples first, then 11,981 domain examples** without resetting its optimizer or LR schedule.
+
+Read [full recipe history, stop/selection criteria and exact per-run configuration](docs/training-recipes.md). The **matched 2,559-clip checkpoint scores** above remain the comparison; small internal validation numbers from different run generations are not inserted into that leaderboard.
+
 ## Training data and model selection
 
 V7's adaptation used **13,181 training recordings**: 6,170 recordings of original Skyrim voice dialogue, **5,811 recordings recreated from actual SkyrimNet conversations during live gameplay**, and 1,200 LibriSpeech general-English replay examples.
