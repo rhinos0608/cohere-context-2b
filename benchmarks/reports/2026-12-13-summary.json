@@ -1,0 +1,66 @@
+{
+  "report_date": "2026-12-13",
+  "frozen_manifest_sha256": "7337b24afe8d58c80d1a3dc5f57a467ba7c6396b73a1403d3e4fa761b71be223",
+  "primary_clips": 2559,
+  "full_clips": 4417,
+  "model_selection": "V7 epoch2 fused 8bit MLX plus adaptive with older Nano-derived counts (private)",
+  "original_adapter_sha256": "338788dd34f98e3b2a0d7f627ea5133ae678d70b3567c276dc783d42794a5804",
+  "fused_model_sha256": "dca243373e93c1df67ca8518a87c2930eb7a2ff6c2140b870954700eb4aebdc2",
+  "pc_cuda": {
+    "v7": {
+      "raw_wer": 0.0337,
+      "beam4_no_hints_wer": 0.03298,
+      "beam4_no_hints_name_recall": 0.8683,
+      "beam4_hints_wer": 0.04931,
+      "beam4_hints_name_recall": 0.9139,
+      "wrong_hint_insertions": 31
+    },
+    "v8_uniform": {
+      "raw_wer": 0.03378,
+      "beam4_no_hints_wer": 0.03261,
+      "beam4_hints_wer": 0.0605,
+      "wrong_hint_insertions": 39
+    },
+    "v8_original_weighted": {
+      "raw_wer": 0.03391,
+      "beam4_no_hints_wer": 0.03325,
+      "beam4_hints_wer": 0.05187,
+      "wrong_hint_insertions": 36
+    },
+    "v8_narrow": {
+      "raw_wer": 0.03394,
+      "beam4_no_hints_wer": 0.03298,
+      "beam4_hints_wer": 0.05821,
+      "wrong_hint_insertions": 38
+    },
+    "v8_general_to_domain": {
+      "raw_wer": 0.03388,
+      "beam4_no_hints_wer": 0.03306,
+      "beam4_hints_wer": 0.06521,
+      "wrong_hint_insertions": 39
+    }
+  },
+  "mac_mlx": {
+    "previously_studied_356": {
+      "wer": 0.02607,
+      "term_hits": 155,
+      "term_targets": 164,
+      "custom_hits": 21,
+      "custom_targets": 24,
+      "median_ms": 234
+    },
+    "paired_364": {
+      "wer": 0.0322,
+      "term_hits": 134,
+      "term_targets": 138,
+      "extra_term_clips": 14,
+      "median_ms": 286,
+      "p95_ms": 597
+    }
+  },
+  "notes": [
+    "Fixed 96-term hinted CUDA decoder is different from production Mac adaptive MLX.",
+    "356-clip used to select presets; 364-clip includes enriched stress cases.",
+    "No V8 checkpoint promoted; no public model weights or dataset samples."
+  ]
+}
