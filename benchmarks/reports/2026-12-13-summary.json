@@ -62,5 +62,76 @@
     "Fixed 96-term hinted CUDA decoder is different from production Mac adaptive MLX.",
     "356-clip used to select presets; 364-clip includes enriched stress cases.",
     "No V8 checkpoint promoted; no public model weights or dataset samples."
-  ]
+  ],
+  "matched_contextual_benchmark": {
+    "primary_clips": 2559,
+    "full_manifest_clips": 4417,
+    "manifest_sha256": "7337b24afe8d58c80d1a3dc5f57a467ba7c6396b73a1403d3e4fa761b71be223",
+    "fixed_hint_count": 96,
+    "metric_units": "percentage points for WER/recall, integer for extras",
+    "decoder": "Cohere 2B: Windows/CUDA four-beam ContextBias prefix-potential shallow fusion",
+    "models": {
+      "2b_base": {
+        "wer_no_hints_pct": 4.371,
+        "wer_fixed_hints_pct": 4.028,
+        "name_recall_no_hints_pct": 72.865,
+        "name_recall_fixed_hints_pct": 81.548,
+        "false_name_insertions_fixed_hints": 14
+      },
+      "2b_v6": {
+        "wer_no_hints_pct": 3.285,
+        "wer_fixed_hints_pct": 6.17,
+        "name_recall_no_hints_pct": 86.686,
+        "name_recall_fixed_hints_pct": 91.606,
+        "false_name_insertions_fixed_hints": 30
+      },
+      "2b_v7": {
+        "wer_no_hints_pct": 3.298,
+        "wer_fixed_hints_pct": 4.931,
+        "name_recall_no_hints_pct": 86.831,
+        "name_recall_fixed_hints_pct": 91.389,
+        "false_name_insertions_fixed_hints": 36
+      },
+      "2b_v8_uniform": {
+        "wer_no_hints_pct": 3.261,
+        "wer_fixed_hints_pct": 6.05,
+        "name_recall_no_hints_pct": 87.699,
+        "name_recall_fixed_hints_pct": 91.896,
+        "false_name_insertions_fixed_hints": 43
+      },
+      "2b_v8_original_weighted": {
+        "wer_no_hints_pct": 3.325,
+        "wer_fixed_hints_pct": 5.187,
+        "name_recall_no_hints_pct": 87.337,
+        "name_recall_fixed_hints_pct": 91.679,
+        "false_name_insertions_fixed_hints": 41
+      },
+      "2b_v8_narrow": {
+        "wer_no_hints_pct": 3.298,
+        "wer_fixed_hints_pct": 5.821,
+        "name_recall_no_hints_pct": 87.12,
+        "name_recall_fixed_hints_pct": 91.534,
+        "false_name_insertions_fixed_hints": 42
+      },
+      "2b_v8_general_to_domain": {
+        "wer_no_hints_pct": 3.306,
+        "wer_fixed_hints_pct": 6.521,
+        "name_recall_no_hints_pct": 87.627,
+        "name_recall_fixed_hints_pct": 91.896,
+        "false_name_insertions_fixed_hints": 43
+      }
+    },
+    "scribe_v3_api": {
+      "provider": "ElevenLabs",
+      "same_manifest_and_96_term_list": true,
+      "wer_no_hints_pct": 3.62,
+      "wer_fixed_hints_pct": 2.848,
+      "name_recall_no_hints_pct": 81.04,
+      "name_recall_fixed_hints_pct": 95.44,
+      "custom_name_recall_fixed_hints_pct": 93.39,
+      "false_name_insertions_fixed_hints": 21,
+      "context_implementation": "Scribe V3 API keyterms, not CUDA beam search"
+    },
+    "interpretation": "Rows share audio, references, term list and scorer; model/runtime/decoder implementations differ. Do not compare against separate Mac MLX 356- or 364-clip experiments as a single ranking."
+  }
 }

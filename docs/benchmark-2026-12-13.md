@@ -28,13 +28,17 @@ The unhinted V8 uniform branch improved 4-beam WER by **0.037 percentage points*
 
 | Candidate | 4-beam no-hint WER | 4-beam hinted WER | Hinted name recall | Wrong hint insertions |
 | --- | ---: | ---: | ---: | ---: |
+| Original 2B | 4.371% | 4.028% | 81.55% | 10 |
+| V6 | 3.285% | 6.170% | 91.61% | 25 |
 | V7 epoch 2 | 3.298% | 4.931% | 91.39% | 31 |
 | V8, uniform | 3.261% | 6.050% | 91.90% | 39 |
 | V8, original speech weighted | 3.325% | 5.187% | 91.68% | 36 |
 | V8, narrower attention | 3.298% | 5.821% | 91.53% | 38 |
 | V8, general → domain | 3.306% | 6.521% | 91.90% | 39 |
 
-This *original CUDA hint decoder* trades severe insertion/substitution errors for higher name recall. Its WER and insertions must **not** be ascribed to the different, production-selected Mac MLX `adaptive` implementation.
+Here, **wrong hint insertions** are the scorer's narrower `wrong_hint_insertions` metric (for V7, 31), whereas the README's **extra named-term occurrences** are `false_name_insertions` (for V7, 36). They are not interchangeable. The *original CUDA hint decoder* trades severe insertion/substitution errors for higher name recall on adapted checkpoints. Its WER and insertions must **not** be ascribed to the different, production-selected Mac MLX `adaptive` implementation.
+
+ElevenLabs **Scribe V3** was evaluated on the **identical 2,559 fresh clips, same reference transcripts and same fixed list of 96 keyterms**. It scored **3.620% WER, 81.04% name recall without hints**, and **2.848% WER, 95.44% name recall, 93.39% custom-name recall with hints**; the latter had **21 false-name insertions** under the same aggregate scorer. Its keyterm-aware API is a different algorithm and environment from local CUDA four-beam or Mac MLX adaptive. The comparison is apples-to-apples in audio and scoring, not in decoding implementation. The API request plan reused `benchmark-v6/context_v7/plan.json` and the benchmark manifest hash `7337b24afe8d58c80d1a3dc5f57a467ba7c6396b73a1403d3e4fa761b71be223`.
 
 ### V8 recipe
 

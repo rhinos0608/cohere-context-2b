@@ -86,6 +86,24 @@ The same frozen evaluation measured **5.195% WER for original Nano**, **4.366% f
 
 V6 narrowly leads in raw WER; V7 has the best custom-name recall among these 2B fine-tunes. V8's small changes in raw WER don't establish a convincing improvement. V7 remains the selected checkpoint because of its name performance and the separate, validated Mac decoding path, **not because it won every column**.
 
+### Contextual hints on the same 2,559 recordings
+
+We also ran each 2B checkpoint with the **same four-beam CUDA decoder**, once without hints and once with an **identical fixed roster of 96 names**, including on recordings containing *none* of those names. Unlike the raw greedy table above, these results measure the **effect of hinting** with that particular decoder. All rows use the same frozen audio, reference text, hint list and scoring.
+
+| 2B checkpoint | No-hint WER | 96-hint WER | Name recall, no hint → hint | Extra named-term occurrences with hints |
+| --- | ---: | ---: | ---: | ---: |
+| Original 2B | 4.371% | **4.028%** | 72.87% → 81.55% | 14 |
+| V6 | **3.285%** | 6.170% | 86.69% → 91.61% | 30 |
+| **V7 epoch 2** | 3.298% | **4.931%** | 86.83% → 91.39% | **36** |
+| V8 uniform | 3.261% | 6.050% | 87.70% → 91.90% | 43 |
+| V8 original-speech weighted | 3.325% | 5.187% | 87.34% → 91.68% | 41 |
+| V8 narrower attention | 3.298% | 5.821% | 87.12% → 91.53% | 42 |
+| V8 general → domain | 3.306% | 6.521% | 87.63% → 91.90% | 43 |
+
+The original 2B benefited from the hints on this test. But **V6–V8 generally gained some name recall while losing considerable overall transcription accuracy**. Extra-term counts include spelling and inflection mismatches; they are not exclusively invented characters. This aggressive fixed 96-term CUDA decoder was **not** the adaptive MLX decoder selected for production.
+
+For a **cloud system on the exact same 2,559 recordings and 96-term roster**, ElevenLabs **Scribe V3** scored **3.620% WER without hints** (81.04% name recall) and **2.848% WER with keyterms** (95.44% name recall, 93.39% custom-name recall, 21 extra named-term occurrences). It handled fixed contextual vocabulary substantially better than this CUDA implementation. The audio, reference set, term list and scoring were matched; Scribe's API uses a **different contextual algorithm and execution environment**, so this is a comparison of end-to-end decoding systems rather than an isolated weight or algorithm ablation.
+
 ### The decoder on the actual Mac checkpoint
 
 The production decoder was tested separately on **364 paired recordings**, all transcribed with the *same V7 8-bit MLX weights* and a fixed 96-term hint list. Of those, 308 were a deterministic verification sample, 44 were chosen for earlier disagreements, and 12 had caused repetition problems in a different CUDA decoder.
