@@ -101,7 +101,11 @@ Earlier 356-clip MLX preset experiments and CUDA four-beam tests are documented 
 
 ## Training data and model selection
 
-V7's adaptation used **13,181 training recordings**: 6,170 original Skyrim dialogue, 5,811 reviewed Reverb-synthesized dialogue clips, and 1,200 LibriSpeech replay examples. Its evaluation data and name-negative controls were held out. The four V8 continuations trained on different sampling or adaptation recipes from that V7 checkpoint; none replaced it.
+V7's adaptation used **13,181 training recordings**: 6,170 recordings of original Skyrim voice dialogue, **5,811 recordings recreated from actual SkyrimNet conversations during live gameplay**, and 1,200 LibriSpeech general-English replay examples.
+
+For those 5,811 recordings, the dialogue **wasn't generic fantasy text generated for a TTS dataset**. It came from saved SkyrimNet conversation logs collected during real playthroughs, including character- and follower-specific exchanges. We extracted and cleaned the spoken lines, matched them to character/speaker identities where the logs and reference inventory supported it, and used **Reverb TTS with cloned character voices** to speak them. The result was a reviewed collection of **tagged audio–transcript pairs**: the logged dialogue as the target text, with corresponding synthesized speech and available speaker/character metadata. Unresolved mappings and unsuitable lines were excluded rather than invented. The goal was to train on the names, speech patterns and actual conversational context encountered in SkyrimNet, using more audio and voice variation than the original voiced game corpus could provide.
+
+The synthetic audio is still generated speech, not independent recordings of people speaking live; cloned-voice artifacts and repeated linguistic patterns are potential biases. Its evaluation data and name-negative controls were held out. The four V8 continuations trained on different sampling or adaptation recipes from the V7 checkpoint; none replaced it.
 
 The later V9 work introduces VCTK, FLEURS, room responses and EdAcc evaluation, but **those datasets were not used for V7 or V8**. See [dataset sources, splits and exclusions](docs/datasets.md) for details. This Git repository contains no private training audio, transcripts, speaker mappings or checkpoint tensors.
 
