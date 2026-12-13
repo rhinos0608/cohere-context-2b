@@ -133,5 +133,114 @@
       "context_implementation": "Scribe V3 API keyterms, not CUDA beam search"
     },
     "interpretation": "Rows share audio, references, term list and scorer; model/runtime/decoder implementations differ. Do not compare against separate Mac MLX 356- or 364-clip experiments as a single ranking."
+  },
+  "fresh_composition": {
+    "total_clips": 2559,
+    "source_counts": {
+      "original_skyrim_dlc": 1408,
+      "recorded_mod_dialogue": 751,
+      "librispeech_human": 400,
+      "reverb_synthetic": 0
+    },
+    "term_positive_clips": 1219,
+    "term_negative_clips": 1340,
+    "groups": {
+      "fresh_vanilla_seen_voice": {
+        "clips": 650,
+        "source": "original_game",
+        "distinct_voice_or_reader_labels": 79
+      },
+      "fresh_vanilla_unseen_voice": {
+        "clips": 749,
+        "source": "original_game",
+        "distinct_voice_or_reader_labels": 12
+      },
+      "fresh_vanilla_rare_terms": {
+        "clips": 9,
+        "source": "original_game",
+        "distinct_voice_or_reader_labels": 5
+      },
+      "fresh_mod_original": {
+        "clips": 560,
+        "source": "recorded_mod",
+        "distinct_voice_or_reader_labels": 8
+      },
+      "fresh_mod_custom_names": {
+        "clips": 191,
+        "source": "recorded_mod",
+        "distinct_voice_or_reader_labels": 6
+      },
+      "fresh_librispeech_clean": {
+        "clips": 400,
+        "source": "librispeech",
+        "distinct_voice_or_reader_labels": 10
+      }
+    },
+    "speaker_holdout": {
+      "original_skyrim_training_voice_type_labels": 113,
+      "vanilla_unseen_group_voice_type_labels": 12,
+      "vanilla_unseen_labels_in_training": 0,
+      "vanilla_unseen_labels_in_prior_validation": 12,
+      "librispeech_training_reader_ids": 22,
+      "librispeech_validation_reader_ids": 3,
+      "librispeech_fresh_reader_ids": 10,
+      "fresh_librispeech_reader_id_overlap_with_local_train_eval": 0,
+      "voiced_mod_distinct_labels": 8,
+      "mod_actor_disjointness_certified": false,
+      "game_voice_type_label_is_unique_actor_id": false,
+      "base_pretraining_overlap_auditable": false
+    },
+    "non_fresh_groups": {
+      "validation_original_game": 318,
+      "validation_reverb_cloned_skyrimnet": 820,
+      "validation_librispeech": 96,
+      "synthetic_custom_name_controls": 384,
+      "noise_echo_stress": 240
+    },
+    "note": "Engine voice-type labels and cloned-character metadata are not independently identified human speakers. All 12 vanilla training-held-out voice-type labels were previously represented in validation. Fresh LibriSpeech reader IDs are disjoint from both local fine-tuning training and validation only; upstream model pretraining overlap is unknown."
+  },
+  "scribe_v3_contextual_subgroups": {
+    "fresh_vanilla_seen_voice": {
+      "clips": 650,
+      "no_hints_wer_pct": 2.31,
+      "fixed_96_keyterms_wer_pct": 1.929,
+      "no_hints_name_recall_pct": 94.03,
+      "fixed_96_keyterms_name_recall_pct": 98.29
+    },
+    "fresh_vanilla_unseen_voice": {
+      "clips": 749,
+      "no_hints_wer_pct": 3.703,
+      "fixed_96_keyterms_wer_pct": 2.997,
+      "no_hints_name_recall_pct": 81.65,
+      "fixed_96_keyterms_name_recall_pct": 90.21
+    },
+    "fresh_vanilla_rare_terms": {
+      "clips": 9,
+      "no_hints_wer_pct": 1.887,
+      "fixed_96_keyterms_wer_pct": 0.0,
+      "no_hints_name_recall_pct": 77.78,
+      "fixed_96_keyterms_name_recall_pct": 100.0
+    },
+    "fresh_mod_original": {
+      "clips": 560,
+      "no_hints_wer_pct": 4.867,
+      "fixed_96_keyterms_wer_pct": 4.041,
+      "no_hints_name_recall_pct": 81.3,
+      "fixed_96_keyterms_name_recall_pct": 96.48
+    },
+    "fresh_mod_custom_names": {
+      "clips": 191,
+      "no_hints_wer_pct": 7.713,
+      "fixed_96_keyterms_wer_pct": 3.381,
+      "no_hints_name_recall_pct": 50.48,
+      "fixed_96_keyterms_name_recall_pct": 95.19
+    },
+    "fresh_librispeech_clean": {
+      "clips": 400,
+      "no_hints_wer_pct": 2.134,
+      "fixed_96_keyterms_wer_pct": 2.209,
+      "no_hints_name_recall_pct": null,
+      "fixed_96_keyterms_name_recall_pct": null
+    }
   }
 }

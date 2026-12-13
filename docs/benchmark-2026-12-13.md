@@ -2,6 +2,8 @@
 
 **Snapshot:** 13 December 2026. **Selected model:** V7 epoch 2, step 1100, rank 32/alpha 64 adapter fused into the public 8-bit MLX 2B base, with the established adaptive contextual decoder and 205-term Nano-derived *private training counts*. V8 was an experiment, not a production promotion.
 
+The [complete benchmark-composition and speaker-disjointness audit](benchmark-composition.md) accounts for all 4,417 clips. Within the 2,559 fresh primary examples: **1,408 original Skyrim/DLC**, **751 original voiced-mod**, and **400 LibriSpeech** clips. Only the latter has **10 independently held-out human reader IDs** verified against local training/validation; the 749 “unseen vanilla voice” clips cover **12 game voice-type labels** absent from training but represented in earlier validation. There is **no Reverb-generated audio in the fresh denominator**. The report also breaks Scribe V3's contextual gains down by source; the 400-reader-held-out LibriSpeech subgroup showed no improvement from hints.
+
 ## Benchmarks must not be conflated
 
 1. **PC Windows/CUDA frozen suite:** 4,417 SHA-verified audio clips, of which 2,559 belong to the *fresh* primary subset. V6, V7 and V8 were evaluated on identical audio and reference manifests. Greedy (no hints), four-beam (no hints), and four-beam with the same **96 global terms** are distinct decoding settings. The fixed roster is stress-oriented and partly benchmark-derived, not genuine per-scene contextual vocabulary.

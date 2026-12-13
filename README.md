@@ -69,6 +69,24 @@ Context is a score adjustment, not a forced transcription. Increasing bias helps
 
 We benchmarked Nano, 2B and the successive 2B checkpoints against a frozen set of **4,417 recordings**. The primary score comes from **the same 2,559 fresh recordings** for every checkpoint, including unseen game voices, modded dialogue, custom names and 400 clean LibriSpeech clips.
 
+### What the fresh evaluation contains
+
+This matters when interpreting the Scribe comparison: **the 2,559-clip primary subset contains 1,408 original Skyrim/DLC recordings, 751 original voiced-mod recordings, and 400 clean LibriSpeech recordings. No Reverb-generated speech is included in that primary result.** All checkpoint and Scribe comparisons below use these same files.
+
+| Evaluation source | Clips | Voice/speaker coverage |
+| --- | ---: | --- |
+| Original Skyrim/DLC, voice types used in local training | 650 | 79 voice-type labels |
+| Original Skyrim/DLC, voice types held out from local training | 749 | 12 voice-type labels |
+| Original Skyrim/DLC, rare-term examples | 9 | 5 previously trained voice-type labels |
+| Originally recorded mod dialogue | 560 | 8 mod voice labels |
+| Originally recorded mod dialogue with custom names | 191 | 6 labels, overlapping the 8 mod labels above |
+| LibriSpeech clean human speech | 400 | **10 distinct reader IDs not present in local training or validation** |
+| **Fresh total** | **2,559** | **1,219 term-positive and 1,340 term-negative clips** |
+
+**"Unseen voice" is not the same as an unseen human speaker.** The 749 Skyrim clips use 12 *game voice-type labels* absent from the original Skyrim fine-tuning set, but **all 12 were represented in the earlier held-out validation material**. One performer may voice multiple game types; human-actor separation cannot be established from voice folders alone. The modded voices are distinct labels, but several corresponding characters were also used as cloned Reverb training voices, so those 751 clips are **not certified speaker-disjoint**. The 400 LibriSpeech clips have the clearest verifiable separation: 10 reader IDs absent from both 1,200 LibriSpeech training clips and the 96 LibriSpeech validation clips. Even there, overlap with the public base model's original pretraining is unknown.
+
+The complete **4,417-clip** suite separately contains 1,234 earlier validation clips (318 original Skyrim, **820 Reverb-synthesized SkyrimNet conversation clips**, 96 LibriSpeech), 384 generated matched-name/control diagnostics, and 240 noise/echo stress clips. Those were **not pooled into the fresh natural-speech score**. See [source counts and speaker audit](docs/benchmark-composition.md).
+
 This table uses **raw, unhinted greedy decoding on Windows/CUDA** throughout. It compares what the models learned, *not* the separate Mac contextual decoder or different-sized evaluation sets.
 
 | 2B checkpoint | WER (lower is better) | Name recall | Custom-name recall |
@@ -88,7 +106,7 @@ V6 narrowly leads in raw WER; V7 has the best custom-name recall among these 2B 
 
 ### Contextual hints on the same 2,559 recordings
 
-We also ran each 2B checkpoint with the **same four-beam CUDA decoder**, once without hints and once with an **identical fixed roster of 96 names**, including on recordings containing *none* of those names. Unlike the raw greedy table above, these results measure the **effect of hinting** with that particular decoder. All rows use the same frozen audio, reference text, hint list and scoring.
+We also ran each 2B checkpoint with the **same four-beam CUDA decoder**, once without hints and once with an **identical fixed roster of 96 game-related names, places and terms**, including on recordings containing *none* of those names. Unlike the raw greedy table above, these results measure the **effect of hinting** with that particular decoder. All rows use the same frozen audio, reference text, hint list and scoring.
 
 | 2B checkpoint | No-hint WER | 96-hint WER | Name recall, no hint → hint | Extra named-term occurrences with hints |
 | --- | ---: | ---: | ---: | ---: |
@@ -102,7 +120,21 @@ We also ran each 2B checkpoint with the **same four-beam CUDA decoder**, once wi
 
 The original 2B benefited from the hints on this test. But **V6–V8 generally gained some name recall while losing considerable overall transcription accuracy**. Extra-term counts include spelling and inflection mismatches; they are not exclusively invented characters. This aggressive fixed 96-term CUDA decoder was **not** the adaptive MLX decoder selected for production.
 
-For a **cloud system on the exact same 2,559 recordings and 96-term roster**, ElevenLabs **Scribe V3** scored **3.620% WER without hints** (81.04% name recall) and **2.848% WER with keyterms** (95.44% name recall, 93.39% custom-name recall, 21 extra named-term occurrences). It handled fixed contextual vocabulary substantially better than this CUDA implementation. The audio, reference set, term list and scoring were matched; Scribe's API uses a **different contextual algorithm and execution environment**, so this is a comparison of end-to-end decoding systems rather than an isolated weight or algorithm ablation.
+### Scribe V3's contextual effect, broken down by source
+
+The ElevenLabs **Scribe V3** API was evaluated on **exactly the same 2,559 recordings and the same fixed 96-term roster**, both without and with keyterms. Its aggregate WER fell from **3.620% to 2.848%** and name recall rose from **81.04% to 95.44%**; custom-name recall reached **93.39%** with keyterms. There were **21 flagged extra-name occurrences**, versus 11 without keyterms.
+
+| Matched Scribe V3 subgroup | Clips | No-hint WER | 96-keyterm WER | Name recall: no hints → keyterms |
+| --- | ---: | ---: | ---: | ---: |
+| Skyrim/DLC, 79 trained voice types | 650 | 2.310% | **1.929%** | 94.03% → 98.29% |
+| Skyrim/DLC, 12 held-out voice types | 749 | 3.703% | **2.997%** | 81.65% → 90.21% |
+| Originally voiced mod dialogue | 560 | 4.867% | **4.041%** | 81.30% → 96.48% |
+| Mod dialogue with custom names | 191 | 7.713% | **3.381%** | 50.48% → 95.19% |
+| LibriSpeech, 10 held-out readers | 400 | **2.134%** | 2.209% | No target names |
+| Skyrim/DLC rare terms | 9 | 1.887% | 0.000% | 77.78% → 100%; too few clips to generalize |
+| **All 2,559 fresh clips** | **2,559** | 3.620% | **2.848%** | 81.04% → 95.44% |
+
+This is **strong evidence of contextual vocabulary benefit on original and modded Skyrim speech**, including held-out *game voice categories*. It is **not evidence of improved ordinary unseen-speaker ASR**: the 400 independently identified LibriSpeech readers show a small WER regression with hints, and V7 without hints scored **1.716% WER** on those same 400 clips. Scribe also used a different API decoding algorithm from the local CUDA four-beam implementation, so comparing the two evaluates complete systems, not just the base model. Dataset and term list were matched; the public base models' pretraining overlap cannot be audited.
 
 ### The decoder on the actual Mac checkpoint
 
