@@ -120,6 +120,26 @@ We also ran each 2B checkpoint with the **same four-beam CUDA decoder**, once wi
 
 The original 2B benefited from the hints on this test. But **V6–V8 generally gained some name recall while losing considerable overall transcription accuracy**. Extra-term counts include spelling and inflection mismatches; they are not exclusively invented characters. This aggressive fixed 96-term CUDA decoder was **not** the adaptive MLX decoder selected for production.
 
+### Contextual bias calibration and benchmark limitations
+
+The contextual reward is an additive decoder log-score adjustment, not a probability or a training hyperparameter. Higher rewards can recover rare names but can also promote acoustically incorrect hinted words, increasing substitutions, insertions, repetition and overall word error rate (WER). Fine-tuned checkpoints may need less contextual pressure than stock checkpoints because some domain vocabulary is already encoded in the weights. The optimum is checkpoint-, decoder- and hint-roster-dependent.
+
+The MLX implementation exposes the following settings (see [presets.py](cohere_context/presets.py) and [decoder.py](cohere_context/decoder.py)):
+
+| Parameter | Current setting / meaning |
+| --- | --- |
+| `COHERE_CONTEXT_BIAS` | Base reward: balanced/precision +8; recall/precision-high +16; legacy +16; stock disables hints |
+| `COHERE_CONTEXT_START_GAP` | 9 by default; maximum score gap for starting a hinted term |
+| `COHERE_CONTEXT_BEAMS` | 4 by default, bounded to 2–8 |
+| `COHERE_CONTEXT_PROFILE` | Auto, focused, crowded or legacy; changes the reward shaping |
+| Adaptive preset | Frequency-dependent base reward from +12 for unseen terms down to +5 for terms with at least 32 training occurrences; logarithmic interpolation; requires real training counts |
+
+These are base rewards, not identical effective bonuses for every spelling: token length, roster size, profile and prefix shaping can modify the reward. Precision presets additionally verify contextual edits against an unhinted hypothesis. The adaptive preset uses its fixed frequency-dependent rule rather than an arbitrary bias override.
+
+**Planned calibration:** a subsequent controlled bias-strength matrix will evaluate +2 through +12 in unit increments, with a matched no-hint beam control and existing higher-strength presets retained as historical reference points. Selection will use a small frozen validation panel with both term-positive and term-negative audio, including ordinary English. We will report WER, CER, term recall, precision and false insertions, select strengths separately for each checkpoint, and re-evaluate selected settings on the full benchmark. Broader sensitivity to prefix shaping, beam width, start gap, roster size and adaptive frequency rules remains follow-up work; these are not claimed to have been jointly optimized. The current published results remain unchanged, and no improvement from recalibration is assumed until measured.
+
+**Interpretation of the published CUDA contextual table:** the 2,559-clip four-beam comparison used fixed `strength=8`, `prefix_fraction=0.5`, and the same 96 terms for every clip, including negatives. This is a prefix-potential shallow-fusion decoder, not the MLX adaptive implementation described above. The fixed +8 is potentially too aggressive for adapted checkpoints: V6–V8 gained name recall while overall WER generally worsened. This observation establishes a trade-off at that operating point, not that the model weights or contextual method necessarily degrade accuracy at all strengths. The raw and matched no-hint tables are unaffected. Earlier exploratory calibration does not establish the optimum for the current checkpoint set; a new validation-first matrix is queued for the public-release rank sweep.
+
 ### Scribe V3's contextual effect, broken down by source
 
 The ElevenLabs **Scribe V3** API was evaluated on **exactly the same 2,559 recordings and the same fixed 96-term roster**, both without and with keyterms. Its aggregate WER fell from **3.620% to 2.848%** and name recall rose from **81.04% to 95.44%**; custom-name recall reached **93.39%** with keyterms. There were **21 flagged extra-name occurrences**, versus 11 without keyterms.
