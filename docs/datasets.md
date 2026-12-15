@@ -41,3 +41,7 @@ V9 uses legacy training-only Skyrim/synthetic/LibriSpeech replay to resist forge
 ## Publication and audit rules
 
 Only code, non-sensitive model configuration, license pointers, aggregate metrics and methodology are stored in Git. Exclude all original Skyrim WAV/FUZ audio, extracted dialogue, cloned voices, generated audio, full train/eval manifestations with local paths, source-account history, token frequencies, per-clip recognizer outputs, credentials and model/adapter tensors. The raw materials and checkpoint hashes remain on the owner's local machines. No benchmark summary should imply that evaluation prompts were part of training.
+
+## December 15 public-data rank sweep ? separate lineage
+
+The five stock-base rank-sweep adapters exclude original game audio and historical cloned audio from training. Their synthetic speech is newly regenerated using 28 VCTK references. See the [experiment report](2026-12-15-public-data-rank-sweep.md) and [licensing and provenance audit](2026-12-15-licensing-audit.md) for precise counts, upstream credits, scope and unresolved rights questions. The older V7?V9 provenance above does not describe this new sweep.

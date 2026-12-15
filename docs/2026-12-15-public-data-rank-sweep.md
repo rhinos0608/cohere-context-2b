@@ -36,7 +36,7 @@ Common configuration: 88 target modules; physical batch 4; effective batch 24; p
 | SkyrimNet synthetic speech | 5,727 | 17.75 |
 | **Total** | **17,816** | **36.77** |
 
-The audit records 28 speakers and quarantines 84 overlength examples (0.833 hours). Original Skyrim training count is zero. VCTK, FLEURS and LibriSpeech are identified as CC-BY-4.0 in the run audit. Attribution and synthetic-voice rights review remain required before publicly releasing model weights. No audio, transcripts or voice-reference files are included in this repository update.
+The audit records 28 speakers and quarantines 84 overlength examples (0.833 hours). Original Skyrim training count is zero. VCTK, FLEURS and LibriSpeech are identified as CC-BY-4.0 in the run audit. The [dated licensing and provenance audit](2026-12-15-licensing-audit.md) records the available attribution, voice-reference evidence and remaining uncertainties; owner review is pending. No audio, transcripts or voice-reference files are included in this repository update.
 
 ## Primary evaluation
 
@@ -122,6 +122,6 @@ The public-data-only candidates should be interpreted against those figures usin
 
 ## Licensing and release note
 
-The source-data audit calls out VCTK, FLEURS and LibriSpeech as CC-BY-4.0 and explicitly requires attribution and voice-rights review before publication. SkyrimNet synthetic speech was generated from dialogue associated with logged interactions; synthetic generation does not automatically clear underlying text or voice-reference rights. Therefore the adapter checkpoints are staged in a **private Hugging Face repository** and are not publicly released by this experiment.
+The [licensing and provenance audit](2026-12-15-licensing-audit.md) documents upstream credits, the final VCTK reference regeneration, the Reverb/Higgs license analysis, and incomplete historical dialogue-provider and speaker-consent evidence. The adapters remain staged in a **private Hugging Face repository** pending owner audit; no final adapter license or public release has been authorized.
 
 The code repository remains MIT-licensed as stated in its existing LICENSE file. The base model is governed by its upstream Apache-2.0 licence. This report does not assign a separate licence to the trained adapters.
