@@ -62,7 +62,7 @@ The primary fresh evaluation contains **2,559 clips and 37,539 words**, using th
 | 192 | 4.26% | 79.74% | 99.19% | 9 |
 | 256 | 4.32% | 79.52% | 99.10% | 10 |
 
-### Four-beam decoding, with hints
+### Four-beam decoding, with hints (fixed +8)
 
 | Rank | WER ↓ | Name recall ↑ | Name precision | False name insertions |
 |---:|---:|---:|---:|---:|
@@ -71,6 +71,20 @@ The primary fresh evaluation contains **2,559 clips and 37,539 words**, using th
 | 128 | 4.64% | 84.66% | 97.66% | 28 |
 | 192 | 4.50% | 86.18% | 98.02% | 24 |
 | 256 | 4.53% | 85.82% | 97.69% | 28 |
+
+### Checkpoint-specific contextual bias calibration
+
+Completed on 15 December 2026 (08:29:50 UTC). A frozen 100-clip validation panel (48 positive, 52 negative) compared the matched no-hint control (0) and strengths +2 through +12, using four beams. The selected strength for each rank was then evaluated on the same frozen 2,559-clip fresh benchmark. The original +8 operating point is retained for comparison.
+
+| Rank | Selected bias | No-hint WER | +8 WER | Calibrated WER | Name recall | Custom recall | Name precision | False name insertions |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 64 | +5 | 4.153% | 5.970% | 4.483% | 83.79% | 80.99% | 98.64% | 16 |
+| 96 | +5 | 4.542% | 4.630% | 4.265% | 84.15% | 83.88% | 98.39% | 19 |
+| 128 | +2 | 4.593% | 4.641% | 4.441% | 81.33% | 71.07% | 99.21% | 9 |
+| 192 | +2 | 4.260% | 4.497% | 4.108% | 83.07% | 74.38% | 99.22% | 9 |
+| 256 | +2 | 4.316% | 4.526% | 4.174% | 82.85% | 73.97% | 99.13% | 10 |
+
+Calibration reduced WER and false name insertions relative to +8 for every rank, with some loss of recall. Rank 192 has the lowest calibrated WER; rank 96 has the highest calibrated name and custom-name recall. Rank 256 remains the lowest raw-WER candidate. The selected strengths are checkpoint-specific empirical settings, not a universal optimum. The panel is small, +1 was not tested, and the result does not establish that adapter capacity causes lower optimal bias. No checkpoint was promoted or deployed. These CUDA results do not establish equivalent MLX behavior.
 
 ### Held-out validation sets from the training run
 
@@ -101,9 +115,9 @@ The public-data-only candidates should be interpreted against those figures usin
 
 - Queue status: complete.
 - Completed benchmark ranks in summary: 64, 96, 128, 192, 256.
-- Current queue rank/mode: — / —.
+- Final queue rank/mode: — / —.
 - Recorded failures: {}.
-- Bias matrix: validation.
+- Bias matrix: complete (60 validation configurations; five full-benchmark reruns).
 - No deployment or model promotion.
 
 ## Licensing and release note
