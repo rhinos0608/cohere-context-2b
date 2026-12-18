@@ -31,7 +31,7 @@ python -m pip install -r requirements-asr.txt
 
 ### Try a recording
 
-Save a short English WAV or FLAC file as `sample.wav` in the repository folder. Try saying ?Meet Brynjolf in Riften.? Run the first command to transcribe it and the second to compare the original model on the same audio.
+Save a short English WAV or FLAC file as `sample.wav` in the repository folder. Try saying “Meet Brynjolf in Riften.” Run the first command to transcribe it and the second to compare the original model on the same audio.
 
 ```sh
 python transcribe_skyrim.py sample.wav
@@ -110,13 +110,28 @@ Context is a score adjustment, not a forced transcription. Increasing bias helps
 
 ## Benchmark results
 
-## Public-data-only rank sweep (15 December 2026)
+### How close did the public adapters get to the private checkpoints?
 
-A new controlled English-only experiment trained five adapter ranks from the unmodified Cohere Transcribe 2.0 base using public speech sources plus synthetic SkyrimNet speech. The run audit records **zero original Skyrim game-audio training recordings**; original Skyrim recordings were evaluation-only. This does not mean zero domain-specific data: 5,727 synthetic SkyrimNet examples were used. The experiment and rank-specific results are documented in [the public-data rank-sweep report](docs/2026-12-15-public-data-rank-sweep.md), with structured metrics in [the JSON report](benchmarks/reports/2026-12-15-public-data-rank-sweep.json).
+I wanted to see whether I could match the earlier Skyrim-trained checkpoints while keeping private Skyrim audio out of training. V6 and V7 learned from original game recordings. For the [five public adapters](https://huggingface.co/rhinos0608/cohere-transcribe-2b-skyrimnet-adapters), I started again from the original Cohere 2B model. I used public English speech and 5,727 synthetic clips made from SkyrimNet play-session text with VCTK reference voices. I excluded the earlier synthetic clips based on game voices and reserved original game audio for evaluation.
 
-The five rank candidates remain experimental and privately staged, with no promotion. See the [dated licensing and provenance audit](docs/2026-12-15-licensing-audit.md) for source credits, VCTK regeneration and consent findings, Reverb/Higgs interpretations and unresolved historical provider terms. Owner review and a release decision are pending. The older V6/V7/V8 results below remain the prior Skyrim-trained comparison and are not overwritten by this experiment.
+**Rank 256 came closest in raw transcription.** On the same 2,559 English recordings, it made about four more word errors per 1,000 reference words than V7. The bigger gap was in names. Rank 256 caught about 79 out of every 100 spoken names, compared with 86 for V7.
 
-We benchmarked Nano, 2B and the successive 2B checkpoints against a frozen set of **4,417 recordings**. The primary score comes from **the same 2,559 fresh recordings** for every checkpoint, including unseen game voices, modded dialogue, custom names and 400 clean LibriSpeech clips.
+| Checkpoint | Raw word error rate ↓ | Name recall ↑ |
+| --- | ---: | ---: |
+| Original Cohere 2B | 4.409% | 72.07% |
+| Public rank 64 | 3.99% | 76.56% |
+| Public rank 96 | 4.39% | 76.27% |
+| Public rank 128 | 4.66% | 77.06% |
+| Public rank 192 | 4.08% | 78.80% |
+| **Public rank 256** | **3.799%** | **79.38%** |
+| Private V6 | 3.349% | 86.25% |
+| Private V7 epoch 2 (selected) | 3.370% | 85.89% |
+
+All rows use raw decoding without name hints. Rank 256 closed about 59% of the gap in word error rate between the original model and V7. It still trailed V7 by 0.429 percentage points in word error rate and 6.51 points in name recall. V6 had the lowest word error rate, but V7 caught more custom names (63.64% versus 60.74%) and remains the private deployment choice.
+
+The public release offers a way to improve on the base model without training on original game recordings. It fell short of V7 on both measures. The training mix and adapter rank also changed, so we can't attribute the whole gap to removing game audio.
+
+[Full rank sweep and decoding settings](https://github.com/rhinos0608/cohere-context-2b/blob/main/docs/2026-12-15-public-data-rank-sweep.md) · [Release data and licensing audit](https://huggingface.co/rhinos0608/cohere-transcribe-2b-skyrimnet-adapters/blob/main/LICENSING-AUDIT.md)
 
 ### What the fresh evaluation contains
 
