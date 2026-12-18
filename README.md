@@ -6,7 +6,50 @@ I built the original [Cohere Context Nano](https://github.com/rhinos0608/cohere-
 
 The current SkyrimNet configuration uses a privately fine-tuned **V7 epoch-2** 2B checkpoint, converted to 8-bit MLX, with the `adaptive` decoder. This repository provides the decoder and server code, **not the adapted weights or training counts**. You can also use it with the original public 2B checkpoint.
 
-## Quick start
+## Transcribe a file with the public SkyrimNet adapters
+
+If you have a recording and want to try the [five public adapters](https://huggingface.co/rhinos0608/cohere-transcribe-2b-skyrimnet-adapters), use [transcribe_skyrim.py](transcribe_skyrim.py). It prints an English transcript in your terminal. It runs independently of the Apple Silicon server and leaves your game settings alone.
+
+### Install once
+
+Use Python 3.12 and Git. From PowerShell on Windows, run
+
+```powershell
+git clone https://github.com/rhinos0608/cohere-context-2b.git
+cd cohere-context-2b
+py -3.12 -m venv .venv-asr
+.\.venv-asr\Scripts\Activate.ps1
+```
+
+On Linux, clone the same repository and enter its folder, then use `python3.12 -m venv .venv-asr` and `source .venv-asr/bin/activate`.
+
+Install [PyTorch](https://pytorch.org/get-started/locally/) in that environment using the command for your GPU and operating system. For CPU only, use `python -m pip install torch`. Then install the speech dependencies.
+
+```sh
+python -m pip install -r requirements-asr.txt
+```
+
+### Try a recording
+
+Save a short English WAV or FLAC file as `sample.wav` in the repository folder. Try saying ?Meet Brynjolf in Riften.? Run the first command to transcribe it and the second to compare the original model on the same audio.
+
+```sh
+python transcribe_skyrim.py sample.wav
+python transcribe_skyrim.py sample.wav --base-only
+```
+
+The first run downloads the Cohere 2B base model and one adapter from Hugging Face. Allow several GB for the cache. Your audio stays local. The script checks the adapter and configuration against the release manifest, mixes channels to mono and resamples to 16 kHz. It accepts up to 30 seconds per file and generates up to 192 tokens. Split longer or unusually dense recordings into shorter clips.
+
+- **No CUDA GPU?** Add `--device cpu` to either command. CPU uses float32 and needs more memory and time.
+- **Trying another rank?** Run `python transcribe_skyrim.py sample.wav --rank 64`. Choices are 64, 96, 128, 192 and 256. The default is 256 because it had the lowest raw word error rate in the [rank comparison](docs/2026-12-15-public-data-rank-sweep.md).
+- **Already downloaded the files?** Use `--base ./cohere-base --adapters ./skyrimnet`. The adapter folder must contain `adapter-manifest.json` and, for the default rank, `rank-256/run-config.json` and `rank-256/adapter-step-01486.safetensors`.
+- **Checksum error?** Check that the manifest and both files came from the same release. Replace the mismatched files before retrying.
+
+This command uses greedy decoding without name hints. The four-beam calibration settings apply to a different decoder. The MLX server's `--adapter` flag expects older merged weights. For live requests on Apple Silicon, follow the server guide below.
+
+Tested on Windows with Python 3.12, PyTorch 2.14.1 (CUDA 13.0) and Transformers 5.27.1.
+
+## Quick start for the Apple Silicon server
 
 You'll need an Apple Silicon Mac, Python 3.10 or later, and Git. The package uses MLX 0.32.5 and mlx-audio 0.6.10.
 

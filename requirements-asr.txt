@@ -1,0 +1,6 @@
+transformers==5.27.1
+huggingface_hub
+safetensors
+scipy
+soundfile
+librosa
