@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pi-smartread.tags.cache/
+.pi-smartread/
 .venv/
 *.egg-info/
 build/
